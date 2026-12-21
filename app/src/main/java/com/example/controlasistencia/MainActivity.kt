@@ -1139,7 +1139,7 @@ fun PantallaInicio(
                 onNuevoRegistro,
 
             enabled =
-                horaEntrada.isNotEmpty(),
+                horaSalida.isNotEmpty(),
 
             modifier =
                 Modifier
