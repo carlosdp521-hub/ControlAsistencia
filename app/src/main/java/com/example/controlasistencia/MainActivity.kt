@@ -66,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 import com.example.controlasistencia.ui.theme.ControlAsistenciaTheme
 
@@ -79,13 +80,6 @@ import java.util.Locale
 // ======================================================
 // MODELO DE REGISTRO
 // ======================================================
-
-data class RegistroAsistencia(
-    val fecha: String,
-    val entrada: String,
-    val salida: String
-)
-
 
 // ======================================================
 // ACTIVIDAD PRINCIPAL
@@ -122,6 +116,11 @@ fun ControlAsistenciaApp() {
     // VARIABLES
     // --------------------------------------------------
 
+    val context = LocalContext.current
+    val attendanceStorage = remember(context) {
+        AttendanceStorage(context.applicationContext)
+    }
+
     var horaActual by remember {
 
         mutableStateOf(
@@ -145,9 +144,7 @@ fun ControlAsistenciaApp() {
     }
 
     var registros by remember {
-        mutableStateOf(
-            listOf<RegistroAsistencia>()
-        )
+        mutableStateOf(attendanceStorage.loadRecords())
     }
 
     var pantallaSeleccionada by remember {
@@ -381,14 +378,15 @@ fun ControlAsistenciaApp() {
 
                 onRegistrarEntrada = {
 
-                    horaEntrada =
-                        SimpleDateFormat(
+                    if (horaEntrada.isBlank()) {
+                        horaEntrada = SimpleDateFormat(
                             "HH:mm:ss",
                             Locale.getDefault()
                         ).format(Date())
-
-                    estado =
-                        "Entrada registrada"
+                        estado = "Entrada registrada"
+                    } else {
+                        estado = "Ya existe una entrada para esta jornada"
+                    }
                 },
 
 
@@ -398,28 +396,24 @@ fun ControlAsistenciaApp() {
 
                 onRegistrarSalida = {
 
-                    horaSalida =
-                        SimpleDateFormat(
+                    if (horaEntrada.isBlank()) {
+                        estado = "Primero debes registrar la entrada"
+                    } else if (horaSalida.isNotBlank()) {
+                        estado = "La jornada ya fue finalizada"
+                    } else {
+                        horaSalida = SimpleDateFormat(
                             "HH:mm:ss",
                             Locale.getDefault()
                         ).format(Date())
+                        estado = "Jornada finalizada"
 
-                    estado =
-                        "Jornada finalizada"
-
-                    registros =
-                        registros +
-                                RegistroAsistencia(
-
-                                    fecha =
-                                        fechaActual,
-
-                                    entrada =
-                                        horaEntrada,
-
-                                    salida =
-                                        horaSalida
-                                )
+                        registros = registros + RegistroAsistencia(
+                            fecha = fechaActual,
+                            entrada = horaEntrada,
+                            salida = horaSalida
+                        )
+                        attendanceStorage.saveRecords(registros)
+                    }
                 },
 
 
@@ -429,12 +423,13 @@ fun ControlAsistenciaApp() {
 
                 onNuevoRegistro = {
 
-                    horaEntrada = ""
-
-                    horaSalida = ""
-
-                    estado =
-                        "Sin registro"
+                    if (horaEntrada.isNotBlank() && horaSalida.isBlank()) {
+                        estado = "Registra la salida antes de iniciar otra jornada"
+                    } else {
+                        horaEntrada = ""
+                        horaSalida = ""
+                        estado = "Sin registro"
+                    }
                 }
             )
 
