@@ -34,7 +34,7 @@ La aplicación muestra:
 
 **Package:** `com.example.controlasistencia`
 
-**Versión:** 1.0
+**Versión:** 1.1.0
 
 **Min SDK:** 24
 
@@ -64,3 +64,8 @@ Desarrollar una aplicación móvil funcional utilizando Kotlin y Jetpack Compose
 - SharedPreferences no cifra los datos. No utilizar con información laboral real o datos personales sensibles.
 - Las copias de seguridad automáticas de la aplicación están deshabilitadas.
 - El proyecto es una demostración académica y no reemplaza un sistema de control de asistencia certificado.
+
+
+## Pruebas automatizadas
+
+GitHub Actions ejecuta las pruebas unitarias y compila el APK de depuración en cada actualización de `main` o pull request. La versión actual es 1.1.0; el APK histórico v1.0 no representa esta versión.
